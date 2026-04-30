@@ -44,8 +44,8 @@ class BeritaController extends Controller
         $request->validate([
             'title' => 'required|max:255',
             'content' => 'required',
-            // Batas upload ditingkatkan menjadi 5MB sesuai request lu sebelumnya
-            'image' => 'required|image|mimes:jpeg,png,jpg|max:5120',
+            // Batas upload ditingkatkan menjadi 10MB
+            'image' => 'required|image|mimes:jpeg,png,jpg|max:10240',
         ]);
 
         // Simpan gambar ke storage/app/public/berita
@@ -89,7 +89,7 @@ class BeritaController extends Controller
         $request->validate([
             'title' => 'required|max:255',
             'content' => 'required',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:10240',
         ]);
 
         // Jika ada upload gambar baru, hapus gambar lama dan simpan yang baru

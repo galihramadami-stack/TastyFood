@@ -9,5 +9,5 @@ class Gallery extends Model
     // Laravel biasanya menganggap tabelnya bernama 'galleries'
     protected $table = 'galleries';
 
-    protected $fillable = ['title', 'image', 'description'];
+    protected $fillable = ['judul', 'foto', 'description'];
 }

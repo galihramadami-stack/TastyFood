@@ -34,6 +34,16 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
+            // Cek apakah user diblokir
+            if (Auth::user()->is_blocked) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return back()->withErrors([
+                    'email' => 'Akun Anda telah diblokir oleh administrator.',
+                ])->onlyInput('email');
+            }
+
             // Berhasil login, arahkan ke DASHBOARD
             return redirect()->intended('/dashboard');
         }
@@ -59,6 +69,7 @@ class AuthController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password), 
+            'role' => 'member', // Defaultkan jadi member demi keamanan produksi
         ]);
 
         // 3. Otomatis login setelah berhasil daftar

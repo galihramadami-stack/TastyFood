@@ -6,7 +6,7 @@
 <header class="relative w-full h-[400px] flex items-center overflow-hidden">
     <img src="{{ asset('images/monika-grabkowska-P1aohbiT-EY-unsplash.jpg') }}" class="absolute inset-0 w-full h-full object-cover" alt="Banner">
     <div class="absolute inset-0 bg-black/40"></div>
-    <div class="w-full px-10 lg:px-20 relative z-10">
+    <div class="w-full px-10 lg:px-20 relative z-10" data-aos="fade-right">
         <h1 class="text-5xl md:text-6xl font-black text-white uppercase tracking-tight">GALERI KAMI</h1>
     </div>
 </header>
@@ -27,7 +27,7 @@
             ];
         @endphp
 
-        <div class="swiper mySwiper mb-16 relative">
+        <div class="swiper mySwiper mb-16 relative" data-aos="zoom-in" data-aos-delay="200">
             <div class="swiper-wrapper">
                 @foreach($sliderImages as $img)
                     <div class="swiper-slide">
@@ -53,8 +53,8 @@
             </h3>
 
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
-                @forelse($galeries as $item)
-                    <div class="group">
+                @forelse($galeries as $index => $item)
+                    <div class="group" data-aos="fade-up" data-aos-delay="{{ ($index % 4) * 100 }}">
                         <div class="aspect-square rounded-[40px] overflow-hidden shadow-lg bg-white relative border-4 border-white transition-all duration-300 hover:shadow-2xl">
                             {{-- Memanggil foto hasil upload admin --}}
                             <img src="{{ asset('storage/galeri/' . $item->foto) }}"

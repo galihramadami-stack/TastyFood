@@ -8,7 +8,9 @@ use App\Models\User;
 use App\Models\News;
 use App\Models\Gallery;
 use App\Http\Controllers\GoogleController;
-
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\Admin\ProfileController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -16,10 +18,11 @@ use App\Http\Controllers\GoogleController;
 */
 
 // --- HALAMAN PUBLIK (DEPAN) ---
-Route::get('/', function () { return view('home'); });
-Route::get('/home', function () { return view('home'); })->name('home');
+Route::get('/', [HomeController::class, 'index']);
+Route::get('/home', [HomeController::class, 'index'])->name('home');
 Route::get('/tentang', function () { return view('tentang'); });
-Route::get('/kontak', function () { return view('kontak'); });
+Route::get('/kontak', function () { return view('kontak'); })->name('kontak');
+Route::post('/kontak', [ContactController::class, 'store'])->name('contact.store');
 
 // --- PERBAIKAN: Route Berita & Galeri Depan (Tembak ke Controller) ---
 // Biar data yang diinput Admin muncul di sini
@@ -39,8 +42,8 @@ Route::get('auth/google', [GoogleController::class, 'redirectToGoogle'])->name('
 Route::get('auth/google/callback', [GoogleController::class, 'handleGoogleCallback']);
 
 
-// --- HALAMAN ADMIN (HANYA BISA DIAKSES JIKA SUDAH LOGIN) ---
-Route::middleware(['auth'])->group(function () {
+// --- HALAMAN ADMIN (HANYA BISA DIAKSES JIKA SUDAH LOGIN SEBAGAI ADMIN) ---
+Route::middleware(['auth', 'admin'])->group(function () {
     
     // DASHBOARD ADMIN
     Route::get('/dashboard', function () {
@@ -84,24 +87,37 @@ Route::middleware(['auth'])->group(function () {
         'destroy' => 'galeri.destroy',
     ]);
 
+    // KELOLA PESAN KONTAK
+    Route::get('/dashboard/messages', [ContactController::class, 'index'])->name('admin.messages.index');
+    Route::delete('/dashboard/messages/{id}', [ContactController::class, 'destroy'])->name('admin.messages.destroy');
+
     // KELOLA USER
     Route::get('/dashboard/users', function () {
-        $users = User::all();
+        $users = App\Models\User::all();
         return view('admin.users', compact('users'));
     })->name('admin.users');
 
     // Hapus User
     Route::delete('/dashboard/users/{id}', function ($id) {
-        User::findOrFail($id)->delete();
+        App\Models\User::findOrFail($id)->delete();
         return back()->with('success', 'User berhasil dihapus');
     })->name('admin.users.destroy');
 
     // Block/Unblock User
     Route::patch('/dashboard/users/{id}/block', function ($id) {
-        $user = User::findOrFail($id);
+        $user = App\Models\User::findOrFail($id);
         $user->is_blocked = !$user->is_blocked;
         $user->save();
         return back()->with('success', 'Status user berhasil diperbarui');
     })->name('admin.users.block');
+
+    // PROFIL ADMIN
+    Route::get('/dashboard/profile', [ProfileController::class, 'index'])->name('admin.profile');
+    Route::put('/dashboard/profile', [ProfileController::class, 'update'])->name('admin.profile.update');
     
+});
+
+Route::get('/create-symlink', function () {
+    \Illuminate\Support\Facades\Artisan::call('storage:link');
+    return 'Storage link created successfully. Silakan refresh halaman sebelumnya.';
 });

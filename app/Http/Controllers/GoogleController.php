@@ -13,13 +13,25 @@ class GoogleController extends Controller
 {
     public function redirectToGoogle()
     {
+        if (env('APP_ENV') === 'local' && empty(env('GOOGLE_CLIENT_ID'))) {
+            // Mock redirect for local testing without API keys
+            return redirect()->action([self::class, 'handleGoogleCallback']);
+        }
         return Socialite::driver('google')->redirect();
     }
 
     public function handleGoogleCallback()
     {
         try {
-            $user = Socialite::driver('google')->user();
+            if (env('APP_ENV') === 'local' && empty(env('GOOGLE_CLIENT_ID'))) {
+                // Mock Google User for local testing
+                $user = new \stdClass();
+                $user->id = 'mock_google_id_123';
+                $user->name = 'Admin Tasty Food';
+                $user->email = 'admin@tastyfood.com';
+            } else {
+                $user = Socialite::driver('google')->user();
+            }
             
             // 1. Cek berdasarkan google_id terlebih dahulu (lebih akurat)
             // 2. Atau cek berdasarkan email (jika sebelumnya dia daftar manual)
@@ -33,6 +45,10 @@ class GoogleController extends Controller
                     $finduser->update([
                         'google_id' => $user->id
                     ]);
+                }
+
+                if ($finduser->is_blocked) {
+                    return redirect()->route('login')->withErrors(['email' => 'Akun Anda telah diblokir oleh administrator.']);
                 }
 
                 Auth::login($finduser);
